@@ -1,0 +1,49 @@
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, accuracy_score
+
+# Load data
+df = pd.read_csv("data/churn.csv")
+
+# Drop missing values
+df = df.dropna()
+
+# Convert target to binary
+df["Churn"] = df["Churn"].map({"Yes": 1, "No": 0})
+
+# Separate features and target
+X = df.drop("Churn", axis=1)
+X = pd.get_dummies(X)  # Encode categorical features
+y = df["Churn"]
+
+# Scale numerical features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Train/test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X_scaled, y, test_size=0.2, random_state=42
+)
+
+# Model
+model = LogisticRegression(max_iter=200)
+model.fit(X_train, y_train)
+
+# Predictions
+pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, pred))
+print(classification_report(y_test, pred))
+
+RESULT:
+Accuracy: 0.804
+
+              precision    recall  f1-score   support
+
+           0       0.86      0.92      0.89      1034
+           1       0.62      0.46      0.53       389
+
+    accuracy                           0.80
